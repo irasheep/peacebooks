@@ -1,3 +1,4 @@
+const notifications = require("../lib/notifications");
 const crypto = require("crypto");
 
 const NOTION_VERSION = "2026-03-11";
@@ -169,6 +170,8 @@ module.exports = async function handler(req, res) {
                 "Return Photo": { files: [] },
             });
 
+            await notifications.safely(() => notifications.notifyDecision(botToken, loan, false));
+
             return res.status(200).json({ ok: true, status: "active" });
         }
 
@@ -202,6 +205,8 @@ module.exports = async function handler(req, res) {
 
             throw error;
         }
+
+        await notifications.safely(() => notifications.notifyDecision(botToken, loan, true));
 
         return res.status(200).json({
             ok: true,

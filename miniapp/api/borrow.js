@@ -1,3 +1,4 @@
+const notifications = require("../lib/notifications");
 const crypto = require("crypto");
 
 const NOTION_VERSION = "2026-03-11";
@@ -400,6 +401,10 @@ module.exports = async function handler(req, res) {
                 borrowedAt.toISOString(),
                 dueAt.toISOString()
             );
+
+            await notifications.safely(() => notifications.notifyBorrow(
+                notionToken, botToken, auth.user, plainTitle(book.properties?.["Book Name"]) || "Книга", dueAt.toISOString()
+            ));
 
             return res.status(201).json({
                 ok: true,

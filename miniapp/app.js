@@ -48,6 +48,7 @@ let catalogLoaded = false;
 let currentScreen = "home";
 let selectedBookId = null;
 let returnPhotoData = null;
+let notificationPermissionRequested = false;
 
 function getInitial(name) {
     if (!name) return "К";
@@ -401,13 +402,28 @@ function startBorrowQrGate() {
         return;
     }
 
-    tg.showScanQrPopup(
+    const scan = () => tg.showScanQrPopup(
         { text: "Отсканируй QR «Книг Мира» на стене кофейни" },
         (qrText) => {
             borrowBook(qrText);
             return true;
         }
     );
+
+    // Request once per session, at the point where notifications are useful.
+    // Refusing permission must not prevent borrowing.
+    if (!notificationPermissionRequested &&
+        !tg.initDataUnsafe?.user?.allows_write_to_pm &&
+        tg.isVersionAtLeast?.("6.9") && typeof tg.requestWriteAccess === "function") {
+        notificationPermissionRequested = true;
+        try {
+            tg.requestWriteAccess(() => scan());
+            return;
+        } catch (error) {
+            console.warn("Notification permission unavailable");
+        }
+    }
+    scan();
 }
 
 function resetReturnScreen() {

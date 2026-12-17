@@ -1,3 +1,4 @@
+const notifications = require("../lib/notifications");
 const crypto = require("crypto");
 
 const NOTION_VERSION = "2026-03-11";
@@ -257,6 +258,8 @@ module.exports = async function handler(req, res) {
             fileUploadId,
             filename
         );
+
+        await notifications.safely(() => notifications.notifyReturn(notionToken, botToken, auth.user, loan));
 
         return res.status(200).json({
             ok: true,
